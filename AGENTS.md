@@ -5,7 +5,7 @@ Kortex, a lightweight system monitor, as two apps that share no code:
 - `linux/` — KDE Plasma 6 plasmoid and Rust D-Bus service. Builds and installs on this machine.
 - `macos/` — menu bar app in Swift with a setuid fan helper. Builds only on the Mac that runs it: Gatekeeper blocks a downloaded build that Apple has not notarized, so it has no tag, workflow or release.
 
-Each folder's `CLAUDE.md` covers that platform's engineering, and its scripts resolve paths from their own folder. Everything shared lives once at the root:
+Each folder's `AGENTS.md` covers that platform's engineering, and its scripts resolve paths from their own folder. Everything shared lives once at the root:
 
 - `docs/decisiones.md` (Spanish) — the decisions for both apps. Shared parts are written once; a difference sits in the same section as "Solo en Linux" or "Solo en macOS" with its reason. Every newly approved decision goes there.
 - `docs/images/` — the README screenshots.
