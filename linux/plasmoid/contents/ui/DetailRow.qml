@@ -27,7 +27,7 @@ Item {
         anchors.fill: parent
         visible: row.stripe || hover.hovered
         radius: Kirigami.Units.cornerRadius
-        color: Qt.alpha(Kirigami.Theme.textColor, hover.hovered ? 0.14 : 0.09)
+        color: Qt.alpha(Kirigami.Theme.textColor, hover.hovered ? 0.10 : 0.05)
     }
 
     RowLayout {

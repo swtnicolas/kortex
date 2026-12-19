@@ -53,7 +53,7 @@ ColumnLayout {
                 anchors.fill: parent
                 visible: usageRow.index % 2 === 0 || usageHover.hovered
                 radius: Kirigami.Units.cornerRadius
-                color: Qt.alpha(Kirigami.Theme.textColor, usageHover.hovered ? 0.14 : 0.09)
+                color: Qt.alpha(Kirigami.Theme.textColor, usageHover.hovered ? 0.10 : 0.05)
             }
 
             RowLayout {

@@ -81,6 +81,7 @@ def run(root, script, label, bar, detail, full):
     (root / "config/plasmawindowed-appletsrc").unlink(missing_ok=True)
     env = dict(
         os.environ,
+        XDG_DATA_HOME=str(root / "data"),
         XDG_DATA_DIRS=f"{root / 'data'}:/usr/local/share:/usr/share",
         XDG_CONFIG_HOME=str(root / "config"),
         XDG_CACHE_HOME=str(root / "cache"),

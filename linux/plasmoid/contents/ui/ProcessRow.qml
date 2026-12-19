@@ -23,14 +23,14 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Kirigami.Units.cornerRadius
-        color: Qt.alpha(Kirigami.Theme.textColor, 0.09)
+        color: Qt.alpha(Kirigami.Theme.textColor, 0.05)
         visible: row.stripe
     }
 
     Rectangle {
         anchors.fill: parent
         radius: Kirigami.Units.cornerRadius
-        color: Qt.alpha(Kirigami.Theme.textColor, 0.14)
+        color: Qt.alpha(Kirigami.Theme.textColor, 0.10)
         visible: mouse.containsMouse || row.armed
     }
 
