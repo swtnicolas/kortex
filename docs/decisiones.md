@@ -398,6 +398,8 @@ Kortex no pide ningún permiso del sistema para leer ni para cerrar procesos.
 
 ## Instalación
 
+Cada plataforma lleva su propio número de versión, el que muestran los Ajustes, y lo sube solo cuando cambia su código. Linux publica cada versión con un tag `linux-v<versión>`.
+
 ### Linux
 
 `scripts/install.sh` compila el servicio y lo instala todo en la carpeta del usuario, sin sudo:
