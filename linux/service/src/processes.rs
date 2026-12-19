@@ -384,8 +384,8 @@ impl Processes {
 
         let shown = groups.len().min(limit.clamp(1, MAX_GROUPS));
         for group in &groups[..shown] {
-            for i in 0..group.members.len().min(MAX_MEMBERS) {
-                self.full_name(group.members[i]);
+            for &pid in group.members.iter().take(MAX_MEMBERS) {
+                self.full_name(pid);
             }
         }
 
