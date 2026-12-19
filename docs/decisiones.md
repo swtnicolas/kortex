@@ -86,7 +86,7 @@ La ventana de detalle es un panel sin borde que no activa la app. `NSPopover` no
 
 El servicio ocupa 26,4 MB de PSS. De eso, 20,5 MB son de NVML: al iniciarse carga `libcuda` y ocupa una región de 18,9 MB que no devuelve ni al cerrarse. El resto, unos 6 MB, es el propio servicio con su parte de las bibliotecas compartidas. Las listas de procesos suman unos 150 KB mientras el detalle está abierto y se liberan al cerrarlo.
 
-Cada lectura del servicio cuesta: la barra, 0,33 ms; los totales de la pestaña GPU, 2,8 ms; la lista de RAM o de CPU, 3,2 ms; la de GPU, 6 ms; la de Temp, 2,8 ms.
+Cada lectura del servicio cuesta: la barra, 0,33 ms; la primera de la pestaña RAM, 27 ms más, por los módulos; los totales de la pestaña GPU, 2,8 ms; la lista de RAM o de CPU, 3,2 ms; la de GPU, 6 ms; la de Temp, 2,8 ms.
 
 Dentro de plasmashell, la primera apertura del detalle suma entre 14 y 21 MB de PSS que quedan reservados al cerrarlo, y las siguientes, de 1 a 3 MB. Un detalle vacío suma unos 10 MB: es lo que cuesta la ventana emergente de Plasma. Quitar la lista de apps, o crear sus botones solo al pasar el ratón, no lo reduce de forma medible: la variación entre reinicios de plasmashell es mayor que lo que pesan. Como referencia, el calendario del reloj de Plasma suma más de 40 MB en su primera apertura.
 
@@ -179,7 +179,7 @@ Un clic abre el detalle en la última pestaña usada, también después de reini
 Pestañas **RAM, CPU, GPU y Temp**. Cada pestaña muestra su nombre y, debajo, su valor en vivo en el color de su métrica, así que las cuatro métricas se ven sin cambiar de pestaña. Debajo, cada pestaña abre con su valor en grande, en su color, a la izquierda, y un dato de contexto a la derecha.
 
 - **Solo en macOS, la pestaña Batería:** el PC no tiene batería.
-- **Linux:** ventana emergente de Plasma, de tamaño fijo e igual en todas las pestañas: 20 × 28 unidades de Kirigami (360 × 504 px con la letra por defecto), sin pasar del alto disponible de la pantalla. Mientras una lista muestra más que sus 5 apps plegadas, la ventana se alarga en 5,5 filas: con "Mostrar más", con una app desplegada o con una búsqueda que despliega apps. El panel está abajo y la ventana crece hacia arriba, así que con un alto variable las pestañas se moverían al cambiar de una a otra. Plasma 6 guarda el tamaño de cada ventana emergente; el detalle fija el mínimo y el máximo en ese tamaño, de modo que no se puede redimensionar. El texto va al 90 % de la letra del tema, con márgenes de 8 px; la lista ocupa el alto que queda y hace scroll dentro.
+- **Linux:** ventana emergente de Plasma, de tamaño fijo e igual en todas las pestañas: 20 × 35 unidades de Kirigami (360 × 630 px con la letra por defecto), con alto para ver completas las 5 apps de la lista en la pestaña RAM y todos los grupos de la pestaña Temp del PC sin scroll, sin pasar del alto disponible de la pantalla. Mientras una lista muestra más que sus 5 apps plegadas, la ventana se alarga en 5,5 filas: con "Mostrar más", con una app desplegada o con una búsqueda que despliega apps. El panel está abajo y la ventana crece hacia arriba, así que con un alto variable las pestañas se moverían al cambiar de una a otra. Plasma 6 guarda el tamaño de cada ventana emergente; el detalle fija el mínimo y el máximo en ese tamaño, de modo que no se puede redimensionar. El texto va al 90 % de la letra del tema, con márgenes de 8 px; la lista ocupa el alto que queda y hace scroll dentro. Las filas de datos, las de las listas de apps y las del pie van en franjas alternas, una de cada dos con el color del texto al 9 % de fondo, para que nombre y valor queden en la misma banda; las franjas empiezan de nuevo en cada sección y, en las listas, una app y sus procesos comparten la franja. Al pasar el cursor, cualquier fila se resalta con el color del texto al 14 %.
 - **macOS:** se abre 6 pt por debajo de la barra de menú, centrada en su elemento y sin salirse de la pantalla, con esquinas de 12 pt, borde de 0,5 pt y sombra, sin flecha. Crece y encoge hacia abajo, con el borde superior fijo, así que se ajusta a su contenido en cada lectura, al cambiar de pestaña y al desplegar o plegar, y el pie siempre queda abajo. El alto máximo es el alto visible de la pantalla; si el contenido no cabe, hace scroll. Las listas tienen scroll interno de unas 10 filas; al llegar a su borde, el desplazamiento del trackpad pasa a la ventana. No activa la app: la barra de menú sigue mostrando los menús de la app que se estaba usando.
 
 ### RAM
@@ -197,6 +197,7 @@ Pestañas **RAM, CPU, GPU y Temp**. Cada pestaña muestra su nombre y, debajo, s
 - **Presión:**
   - **Linux:** el `some avg10` de `/proc/pressure/memory`, el porcentaje de los últimos 10 s en que alguna tarea esperó memoria. Normal (verde) por debajo del 10 %, Advertencia (ámbar) desde el 10 % y Crítica (rojo) desde el 60 %.
   - **macOS:** el nivel que da el kernel: Normal, Advertencia o Crítica.
+- **Solo en Linux, Módulos y Velocidad:** "Módulos" dice el tipo y los módulos instalados ("DDR4 · 4 × 8 GB") y "Velocidad actual · nominal", la velocidad a la que corre la memoria frente a la de su perfil XMP, en MT/s ("3200 · 3200 MT/s"). La actual va en ámbar cuando es menor que la nominal: es lo que pasa cuando una actualización de la BIOS desactiva XMP sin avisar. Sin perfil XMP, la nominal es la que la BIOS informa para el módulo. Se leen una sola vez, con la primera lectura de la pestaña: el arranque del servicio no espera al bus SMBus, que tarda unos 7 ms por módulo. En macOS la memoria unificada va dentro del chip, sin módulos ni perfiles, y el sistema no informa su velocidad.
 - Lista de apps por memoria.
 
 ### CPU
@@ -204,6 +205,7 @@ Pestañas **RAM, CPU, GPU y Temp**. Cada pestaña muestra su nombre y, debajo, s
 - Encabezado: uso total. **Linux:** a la derecha, núcleos · hilos.
 - Barra de uso.
 - **Linux:** frecuencia media de los hilos · máxima, en GHz con dos decimales. macOS no la lee.
+- **Linux, Limitación:** por qué la CPU va más lenta de lo que puede. "Por temperatura", en ámbar, cuando los contadores `thermal_throttle` del kernel subieron desde la lectura anterior. "Por potencia · 65 W" cuando el uso pasa del 80 % y la frecuencia media queda en el 85 % de la máxima o menos: el límite de potencia sostenida (RAPL PL1) frena la CPU a propósito, así que va en el color del texto. Esta CPU no tiene contador de potencia, así que ese caso se deduce. Si no, "Ninguna". El consumo de la CPU queda fuera porque solo root lo lee (ver Alcance). macOS no la muestra.
 - **macOS:** uso por grupo de núcleos (Super · Performance), con los nombres y el tamaño de cada grupo que da el sistema.
 - Lista de apps por CPU. Sus porcentajes son por hilo o núcleo: 100 % es uno ocupado, así que una app con varios procesos puede pasar del 100 %. El total de la pestaña y el de la barra son sobre todos.
 
@@ -228,12 +230,14 @@ Un valor que el sistema no da se muestra como "—".
 ### Temp
 
 - Encabezado: la temperatura de la barra, sin decimales, y a la derecha "Máximo de CPU y GPU".
-- "Zonas · máximo · promedio", con un decimal. Las zonas salen de los sensores de cada equipo:
-  - **Linux:** CPU (coretemp), GPU (NVML), Placa, SSD (NVMe), Red y Otros.
-  - **macOS:** CPU, GPU, Memoria, SSD y Batería (claves del SMC).
-- Ventiladores: una fila por ventilador, con sus RPM o "Parado".
-  - **Linux:** los dos de la GPU ("GPU 1", "GPU 2") con su porcentaje, que da NVML, y los de la placa cuando su controlador está cargado.
-  - **macOS:** "Ventilador 1", "Ventilador 2", y debajo el mando (ver Ventiladores).
+- **Linux:** "Componentes · máximo · promedio" y un grupo por componente: CPU (coretemp), GPU (NVML), Placa (el chip Super I/O), SSD (NVMe), Red y Otros. La primera fila de cada grupo es su título y su temperatura, los dos en el color de la temperatura: máximo · promedio con un decimal cuando el componente tiene varios sensores, y su único valor cuando tiene uno. Debajo van sus sensores y sus ventiladores:
+  - **CPU:** sus ventiladores ("Ventilador CPU 1").
+  - **GPU:** sus ventiladores ("Ventilador 1", "Ventilador 2"), con el porcentaje que da NVML.
+  - **Placa:** se titula "Placa y gabinete" cuando tiene ventiladores. Una fila por sensor, con dónde mide y, en gris, la entrada del chip ("Zócalo de la CPU CPUTIN"); fuera del mapa de la placa, solo la entrada. Después, los ventiladores del gabinete. Placa no cuenta PECI, que repite la temperatura de la CPU, y en una placa del mapa cuenta solo las entradas con sensor: las demás marcan valores sin sentido, entre −15 y 23 °C en el PC.
+  - **SSD:** una fila por disco, con su marca y su capacidad ("WD 1 TB").
+  - Cada ventilador va con sus RPM, o "Parado". El grupo de cada ventilador de la placa sale del mapa (ver Ventiladores); fuera del mapa, todos van a Placa. Los canales sin nada conectado quedan ocultos tras "Mostrar ocultos (N)", que los muestra en gris como "Sin conectar" en su grupo.
+  - El encabezado queda fijo, y los grupos ocupan el alto que queda, con scroll dentro, como las listas de apps; mostrar los ocultos no alarga la ventana.
+- **macOS:** "Zonas · máximo · promedio", con un decimal: CPU, GPU, Memoria, SSD y Batería (claves del SMC). Debajo, "Ventilador 1", "Ventilador 2" con sus RPM o "Parado", y el mando (ver Ventiladores).
 
 ### Batería (solo macOS)
 
@@ -290,16 +294,35 @@ Al final, **Actualizar · hace X s** ("ahora" con menos de 1 s) contra el borde 
 - Bajo cada selector, en letra chica y gris, el costo en la forma "Usa ~X% de CPU", con dos decimales por debajo de 0,1 % y uno desde ahí; en el detalle añade "con la lista de RAM abierta". El costo sale de lo medido en cada equipo:
   - **Linux:** en la barra, 0,1 % dividido por el intervalo; en el detalle, 0,25 % fijo más 0,4 % dividido por el intervalo.
   - **macOS:** en la barra, 0,7 % dividido por el intervalo; en el detalle, 0,8 % fijo más 24,4 % dividido por el intervalo, con la pantalla del equipo y dos monitores externos.
+- **Solo en Linux, "Nombres de los ventiladores":** un campo por canal de la placa, con el nombre del mapa de gris cuando está vacío y las RPM del momento a la derecha. Un campo vacío vuelve al nombre del mapa. La sección ocupa el alto que queda, con scroll dentro.
 - **Solo en macOS, "Sistema":** Abrir al iniciar sesión (por defecto, desactivado) y Mostrar icono en el Dock (por defecto, activado). Sin el icono, Kortex vive solo en la barra de menú y el cambio se aplica sin cerrar la ventana de detalle.
 - Al final, "Kortex" y la versión, en letra chica y gris.
 
-Restablecer vuelve todo a sus valores por defecto. Los selectores no marcan el valor por defecto. Los cambios se aplican y se guardan al instante.
+Restablecer vuelve todo a sus valores por defecto, nombres de los ventiladores incluidos. Los selectores no marcan el valor por defecto. Los cambios se aplican y se guardan al instante.
 
 ## Ventiladores
 
 ### Linux
 
-En `/sys/class/hwmon` no aparece ningún ventilador de la placa: su controlador Super I/O no está cargado. Los dos ventiladores de la GPU se leen con NVML, y con la GPU fría están parados. Los controlan la BIOS y la propia GPU; Kortex solo muestra su velocidad. Si se carga el controlador de la placa (`nct6775` o `nct6683`), sus `fan*_input` aparecen solos en la pestaña Temp.
+Los ventiladores de la placa los lee el controlador `nct6775` del chip Super I/O, un Nuvoton NCT6798D con siete canales, en `/sys/class/hwmon`. El módulo carga desde `/etc/modules-load.d/nct6775.conf`, y el kernel arranca con `acpi_enforce_resources=lax` en `/etc/default/limine`, porque la BIOS reclama los puertos del chip por ACPI. Los dos ventiladores de la GPU se leen con NVML, y con la GPU fría están parados. Los de la placa los controla la BIOS con su curva (Smart Fan IV, `pwm_enable = 5`), y los de la GPU, la propia tarjeta; Kortex solo muestra su velocidad.
+
+**Nombres.** El controlador no da nombres a los canales. Kortex trae un mapa por placa, por el fabricante y el modelo de DMI (`/sys/class/dmi/id/board_vendor` y `board_name`), con el conector de cada canal, el componente con el que se agrupa en la pestaña Temp (los de CPU_FAN con CPU, los de CHA_FAN con Placa, porque la BIOS los mueve según SYSTIN) y las entradas de temperatura que tienen sensor. Una placa fuera del mapa muestra "Ventilador 1", "Ventilador 2"… En Ajustes, cada canal de la placa acepta un nombre propio, que gana sobre el del mapa.
+
+| Canal | ASRock B560 Steel Legend | Nombre |
+|---|---|---|
+| fan1 | CHA_FAN3/WP | Gabinete 3 |
+| fan2 | CPU_FAN1 | Ventilador CPU 1 |
+| fan3 | CPU_FAN2/WP | Ventilador CPU 2 |
+| fan4 | CHA_FAN1/WP | Gabinete 1 |
+| fan5 | CHA_FAN2/WP | Gabinete 2 |
+| fan6 | CHA_FAN4/WP | Gabinete 4 |
+| fan7 | CHA_FAN5/WP | Gabinete 5 |
+
+Los siete conectores son los del manual de la placa. El orden es el que siguen las placas de ASRock con chips Nuvoton en LibreHardwareMonitor, que no tiene tabla para esta, y coincide con el PC: fan2 y fan3 siguen a la temperatura de la CPU (PECI), fan4, fan5 y fan7 a la de la placa (SYSTIN), y fan1 y fan6 marcan 0 RPM con el PWM al 100 %. Se confirma en H/W Monitor de la BIOS, que muestra las RPM de cada conector por su nombre. Las entradas con sensor de esta placa son SYSTIN, "Placa", la temperatura de la placa, y CPUTIN, "Zócalo de la CPU".
+
+**Sin conectar.** El chip no distingue un conector vacío de un ventilador quieto: los dos marcan 0 RPM. Cuando la BIOS para un ventilador, baja su PWM; con el PWM al 40 % o más, cualquier ventilador conectado gira. Kortex recuerda en la configuración del widget los canales que giraron alguna vez. Un canal que nunca giró y marca 0 RPM con el PWM al 40 % o más es "Sin conectar"; uno que ya giró dice "Parado" aunque su PWM sea alto, sin alarma, porque quien decide si gira es la BIOS. Restablecer borra esa memoria, y los canales conectados vuelven a anotarse en cuanto giran.
+
+**Solo en Linux, los nombres y "Sin conectar":** el Mac tiene dos ventiladores internos fijos, sin conectores que elegir ni dejar vacíos.
 
 ### macOS
 
@@ -403,11 +426,16 @@ macOS bloquea con Gatekeeper una app descargada que Apple no notarizó, así que
 | Swap en disco | `/proc/swaps`, todas las líneas salvo `/dev/zram*` |
 | RAM comprimida | `/sys/block/zram*/mm_stat`, tercer campo |
 | Presión de memoria | `/proc/pressure/memory` |
+| Tipo, tamaño y velocidad de los módulos | `/run/udev/data/+dmi:id`, las claves `MEMORY_DEVICE_*` que udev saca de la tabla SMBIOS |
+| Velocidad XMP | EEPROM SPD de cada módulo, `/sys/bus/i2c/drivers/ee1004/*/eeprom`: perfil 1 de XMP 2.0, bytes 384 a 431 |
 | Uso de CPU | `/proc/stat`, diferencia entre dos lecturas |
 | Frecuencia, núcleos e hilos | `/sys/devices/system/cpu/cpu*/cpufreq` y `topology` |
 | Procesos | `/proc/PID/stat` (nombre, padre, tiempo de CPU, inicio), `statm` (memoria), `cgroup` (unidad), dueño del directorio |
 | Temperaturas | `/sys/class/hwmon/*/temp*_input`; la CPU de la barra es `Package id 0` de coretemp |
-| Ventiladores de la placa | `/sys/class/hwmon/*/fan*_input` |
+| Ventiladores de la placa | `/sys/class/hwmon/*/fan*_input`, y `pwm*` solo de los que marcan 0 RPM |
+| Placa | `/sys/class/dmi/id/board_vendor` y `board_name`, leídos al arrancar el servicio |
+| Nombre de cada SSD | `model` del controlador NVMe y `size` de su primer espacio de nombres, leídos al arrancar el servicio |
+| Limitación de la CPU | `/sys/devices/system/cpu/cpu*/thermal_throttle/*_throttle_count` y `/sys/class/powercap/intel-rapl:0/constraint_0_power_limit_uw` |
 | GPU | NVML: nombre, uso, temperatura, memoria, frecuencias, potencia, codificador, decodificador, ventiladores y núcleos |
 | GPU por proceso | NVML: `nvmlDeviceGetProcessUtilization` y los procesos de cómputo y gráficos |
 | Consumo de Kortex | `/proc/self/smaps_rollup` (PSS) y `/proc/self/stat` |

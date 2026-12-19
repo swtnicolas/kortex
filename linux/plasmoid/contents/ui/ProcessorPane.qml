@@ -25,8 +25,17 @@ ColumnLayout {
     }
 
     DetailRow {
+        stripe: true
         name: "Frecuencia media · máxima"
         value: Format.pair(Format.gigahertz(pane.d.frequency), Format.gigahertz(pane.d.frequencyMax, true))
+    }
+
+    DetailRow {
+        name: "Limitación"
+        value: pane.d.limit === "temperature" ? "Por temperatura"
+            : pane.d.limit === "power" ? (Format.known(pane.d.powerLimit) ? Format.pair("Por potencia", Format.number(pane.d.powerLimit, "W")) : "Por potencia")
+            : pane.d.limit === "none" ? "Ninguna" : "—"
+        valueColor: pane.d.limit === "temperature" ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.textColor
     }
 
     ProcessList {

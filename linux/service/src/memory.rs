@@ -1,5 +1,6 @@
 use crate::files;
 use crate::json::Json;
+use crate::modules::Modules;
 use std::path::PathBuf;
 
 #[derive(Default, Clone, Copy, PartialEq, Debug)]
@@ -68,6 +69,7 @@ impl Info {
 
 pub struct Memory {
     zram: Vec<PathBuf>,
+    modules: Option<Modules>,
     buf: Vec<u8>,
 }
 
@@ -80,7 +82,7 @@ impl Memory {
             .filter(|e| e.file_name().to_string_lossy().starts_with("zram"))
             .map(|e| e.path().join("mm_stat"))
             .collect();
-        Memory { zram, buf: Vec::with_capacity(2048) }
+        Memory { zram, modules: None, buf: Vec::with_capacity(2048) }
     }
 
     pub fn info(&mut self) -> Option<Info> {
@@ -126,6 +128,14 @@ impl Memory {
             .field("swapDisk", Some(swap_disk as f64), 0)
             .field("swapTotal", Some(info.swap_total as f64), 0)
             .field("pressure", pressure, 2);
+        let modules = self.modules.get_or_insert_with(Modules::read);
+        if modules.count > 0 {
+            json.key("memoryType").string(&modules.kind);
+            json.field("modules", Some(modules.count as f64), 0)
+                .field("moduleSize", modules.size.map(|s| s as f64), 0)
+                .field("speed", modules.configured.map(f64::from), 0)
+                .field("ratedSpeed", modules.rated.map(f64::from), 0);
+        }
     }
 }
 

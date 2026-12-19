@@ -13,6 +13,7 @@ Item {
     property bool expanded: false
     property bool locked: false
     property bool armed: false
+    property bool stripe: false
     property color armedColor
     signal toggle
     signal close
@@ -22,7 +23,14 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Kirigami.Units.cornerRadius
-        color: Qt.alpha(Kirigami.Theme.textColor, 0.08)
+        color: Qt.alpha(Kirigami.Theme.textColor, 0.09)
+        visible: row.stripe
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: Kirigami.Units.cornerRadius
+        color: Qt.alpha(Kirigami.Theme.textColor, 0.14)
         visible: mouse.containsMouse || row.armed
     }
 

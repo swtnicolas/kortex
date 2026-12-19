@@ -36,40 +36,62 @@ ColumnLayout {
             { name: "Con la ventana cerrada", key: "closed" }
         ]
 
-        RowLayout {
+        Item {
             id: usageRow
             required property var modelData
+            required property int index
             readonly property var usage: footer.monitor.bar[usageRow.modelData.key] || ({})
 
             Layout.fillWidth: true
-            spacing: Kirigami.Units.smallSpacing
+            implicitHeight: usageLine.implicitHeight + 2
 
-            PlasmaComponents3.Label {
-                Layout.fillWidth: true
-                text: usageRow.modelData.name
-                elide: Text.ElideRight
+            HoverHandler {
+                id: usageHover
             }
 
-            PlasmaComponents3.Label {
-                text: Format.bytes(usageRow.usage.ram)
-                color: footer.monitor.colors.ram
-                font.features: { "tnum": 1 }
+            Rectangle {
+                anchors.fill: parent
+                visible: usageRow.index % 2 === 0 || usageHover.hovered
+                radius: Kirigami.Units.cornerRadius
+                color: Qt.alpha(Kirigami.Theme.textColor, usageHover.hovered ? 0.14 : 0.09)
             }
 
-            PlasmaComponents3.Label {
-                text: "RAM ·"
-                color: Kirigami.Theme.disabledTextColor
-            }
+            RowLayout {
+                id: usageLine
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: Kirigami.Units.smallSpacing
+                anchors.rightMargin: Kirigami.Units.smallSpacing
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Kirigami.Units.smallSpacing
 
-            PlasmaComponents3.Label {
-                text: Format.known(usageRow.usage.cpu) ? usageRow.usage.cpu.toFixed(2).replace(".", ",") + "%" : "—"
-                color: footer.monitor.colors.cpu
-                font.features: { "tnum": 1 }
-            }
+                PlasmaComponents3.Label {
+                    Layout.fillWidth: true
+                    text: usageRow.modelData.name
+                    elide: Text.ElideRight
+                }
 
-            PlasmaComponents3.Label {
-                text: "CPU"
-                color: Kirigami.Theme.disabledTextColor
+                PlasmaComponents3.Label {
+                    text: Format.bytes(usageRow.usage.ram)
+                    color: footer.monitor.colors.ram
+                    font.features: { "tnum": 1 }
+                }
+
+                PlasmaComponents3.Label {
+                    text: "RAM ·"
+                    color: Kirigami.Theme.disabledTextColor
+                }
+
+                PlasmaComponents3.Label {
+                    text: Format.known(usageRow.usage.cpu) ? usageRow.usage.cpu.toFixed(2).replace(".", ",") + "%" : "—"
+                    color: footer.monitor.colors.cpu
+                    font.features: { "tnum": 1 }
+                }
+
+                PlasmaComponents3.Label {
+                    text: "CPU"
+                    color: Kirigami.Theme.disabledTextColor
+                }
             }
         }
     }

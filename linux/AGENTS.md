@@ -6,7 +6,7 @@ The plasmoid id is `local.kortex`, the D-Bus name, interface and path are `local
 
 ## Layout
 
-- `service/` — Rust, edition 2024, no crates. `bus.rs` calls sd-bus from libsystemd through FFI, `nvml.rs` loads `libnvidia-ml.so.1` with `dlopen`, `json.rs` writes the replies, and `memory.rs`, `processor.rs`, `temperature.rs`, `processes.rs`, `usage.rs` read `/proc`, `/sys` and NVML. `kortex.service` is the systemd user unit.
+- `service/` — Rust, edition 2024, no crates. `bus.rs` calls sd-bus from libsystemd through FFI, `nvml.rs` loads `libnvidia-ml.so.1` with `dlopen`, `json.rs` writes the replies, `memory.rs`, `processor.rs`, `temperature.rs`, `processes.rs`, `usage.rs` read `/proc`, `/sys` and NVML, `modules.rs` reads the RAM modules once from udev and their SPD EEPROMs, and `board.rs` holds the per-board map of fan headers and wired temperature inputs, keyed by DMI vendor and name. `kortex.service` is the systemd user unit.
 - `plasmoid/` — KPackage applet in QML. `main.qml` holds the state, the timers and every D-Bus call; `CompactView.qml` is the panel text, `DetailView.qml` the popup with one pane per tab, `ProcessList.qml` the app lists, `Footer.qml` the service's own usage.
 - `scripts/` — `install.sh`, `uninstall.sh`, `test.sh`, `package.sh`.
 - `tools/measure.py` — CPU and PSS of the plasmoid and the service per update interval.
@@ -60,7 +60,7 @@ Labels and buttons inside the detail inherit their font from the `QQC2.Control` 
 
 `pkill -f plasmawindowed` also matches the shell that runs it; use `pkill -x`.
 
-The Temp tab lists `fan*_input` from any hwmon device and the GPU fans from NVML.
+The Temp tab lists `fan*_input` from any hwmon device and the GPU fans from NVML. Board fans carry an id (`<driver>-fanN`) that keys the names set in Ajustes and the plasmoid's `fansSeen` list, and a `pwm` only when they read 0 RPM, which is what tells an empty header from a stopped fan.
 
 ## Constraints
 

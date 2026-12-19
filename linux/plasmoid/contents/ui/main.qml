@@ -13,6 +13,7 @@ PlasmoidItem {
     property bool more: false
     property var opened: ({})
     property var folded: ({})
+    property var sections: ({})
     property bool locked: false
     property bool available: true
     property var bar: ({})
@@ -91,6 +92,9 @@ PlasmoidItem {
                 return;
             }
             const value = JSON.parse(text);
+            if (wanted === "temp" && Array.isArray(value.fans)) {
+                learnFans(value.fans);
+            }
             list = value;
             listTab = wanted;
             if (value.baseline) {
@@ -118,10 +122,50 @@ PlasmoidItem {
         opened = next;
     }
 
+    function toggleSection(key) {
+        const next = Object.assign({}, sections);
+        next[key] = !next[key];
+        sections = next;
+    }
+
     function toggleFold(key) {
         const next = Object.assign({}, folded);
         next[key] = !next[key];
         folded = next;
+    }
+
+    readonly property var fanNames: {
+        try {
+            return JSON.parse(Plasmoid.configuration.fanNames);
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function fanName(fan) {
+        return (fan.id && fanNames[fan.id]) || fan.name || "";
+    }
+
+    function setFanName(id, name) {
+        const names = Object.assign({}, fanNames);
+        if (name.trim() === "") {
+            delete names[id];
+        } else {
+            names[id] = name.trim();
+        }
+        Plasmoid.configuration.fanNames = JSON.stringify(names);
+    }
+
+    function learnFans(fans) {
+        const seen = Plasmoid.configuration.fansSeen;
+        const spinning = fans.filter(fan => fan.id && fan.rpm > 0 && seen.indexOf(fan.id) < 0).map(fan => fan.id);
+        if (spinning.length > 0) {
+            Plasmoid.configuration.fansSeen = seen.concat(spinning);
+        }
+    }
+
+    function unplugged(fan) {
+        return !!fan.id && fan.rpm === 0 && fan.pwm >= 40 && Plasmoid.configuration.fansSeen.indexOf(fan.id) < 0;
     }
 
     function terminate(targets, force) {
@@ -147,6 +191,7 @@ PlasmoidItem {
             root.more = false;
             root.opened = {};
             root.folded = {};
+            root.sections = {};
             root.list = null;
             root.listTab = "";
         }

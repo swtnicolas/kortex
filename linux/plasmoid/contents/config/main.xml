@@ -13,5 +13,11 @@
     <entry name="tab" type="String">
       <default>ram</default>
     </entry>
+    <entry name="fanNames" type="String">
+      <default>{}</default>
+    </entry>
+    <entry name="fansSeen" type="StringList">
+      <default></default>
+    </entry>
   </group>
 </kcfg>

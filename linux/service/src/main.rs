@@ -1,7 +1,9 @@
+mod board;
 mod bus;
 mod files;
 mod json;
 mod memory;
+mod modules;
 mod nvml;
 mod processes;
 mod processor;
@@ -163,21 +165,34 @@ impl Service {
             j.key("zones").open_list();
             for zone in self.temperatures.zones(gpu) {
                 j.open().key("name").string(zone.name);
-                j.field("max", Some(zone.max), 1).field("average", Some(zone.average), 1).close();
+                j.field("max", Some(zone.max), 1).field("average", Some(zone.average), 1);
+                j.key("count").integer(zone.count as u64);
+                if zone.sensors.len() > 1 {
+                    j.key("sensors").open_list();
+                    for (sensor, value) in zone.sensors {
+                        let (name, channel) = self.temperatures.sensor_name(sensor);
+                        j.open().key("name").string(name).key("input").string(channel);
+                        j.field("value", Some(value), 1).close();
+                    }
+                    j.close_list();
+                }
+                j.close();
             }
             j.close_list();
             j.key("fans").open_list();
             let gpu_fans = self.nvml.as_ref().map(Nvml::fans).unwrap_or_default();
             let single = gpu_fans.len() == 1;
             for (i, fan) in gpu_fans.iter().enumerate() {
-                let name = if single { "GPU".to_owned() } else { format!("GPU {}", i + 1) };
-                j.open().key("name").string(&name);
+                let name = if single { "Ventilador".to_owned() } else { format!("Ventilador {}", i + 1) };
+                j.open().key("name").string(&name).key("zone").string("GPU");
                 j.field("rpm", fan.rpm, 0).field("percent", fan.percent, 0).close();
             }
             for i in 0..self.temperatures.fans.len() {
                 let rpm = self.temperatures.fan_rpm(i);
-                j.open().key("name").string(&self.temperatures.fans[i].name);
-                j.field("rpm", rpm, 0).field("percent", None, 0).close();
+                let pwm = if rpm == Some(0.0) { self.temperatures.fan_pwm(i) } else { None };
+                let fan = &self.temperatures.fans[i];
+                j.open().key("id").string(&fan.id).key("name").string(&fan.name).key("zone").string(fan.zone);
+                j.field("rpm", rpm, 0).field("percent", None, 0).field("pwm", pwm, 0).close();
             }
             j.close_list();
         }

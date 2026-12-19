@@ -36,6 +36,38 @@ struct Topology {
     cpus: Vec<String>,
     cores: usize,
     max_khz: Option<f64>,
+    power_limit: Option<f64>,
+}
+
+const RAPL_LIMIT: &str = "/sys/class/powercap/intel-rapl:0/constraint_0_power_limit_uw";
+const BUSY: f64 = 80.0;
+const HELD_BACK: f64 = 0.85;
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Limit {
+    None,
+    Power,
+    Temperature,
+}
+
+impl Limit {
+    pub fn name(self) -> &'static str {
+        match self {
+            Limit::None => "none",
+            Limit::Power => "power",
+            Limit::Temperature => "temperature",
+        }
+    }
+}
+
+pub fn limit(throttled: bool, usage: Option<f64>, frequency: Option<f64>, max: Option<f64>) -> Limit {
+    if throttled {
+        return Limit::Temperature;
+    }
+    match (usage, frequency, max) {
+        (Some(u), Some(f), Some(m)) if u >= BUSY && f <= m * HELD_BACK => Limit::Power,
+        _ => Limit::None,
+    }
 }
 
 const MIN_INTERVAL: Duration = Duration::from_millis(250);
@@ -45,13 +77,14 @@ pub struct Processor {
     at: Instant,
     latest: Option<f64>,
     topology: Option<Topology>,
+    throttles: Option<u64>,
     buf: Vec<u8>,
 }
 
 impl Processor {
     pub fn new() -> Processor {
         let mut processor =
-            Processor { last: None, at: Instant::now(), latest: None, topology: None, buf: Vec::with_capacity(4096) };
+            Processor { last: None, at: Instant::now(), latest: None, topology: None, throttles: None, buf: Vec::with_capacity(4096) };
         processor.usage();
         processor
     }
@@ -91,7 +124,8 @@ impl Processor {
                 })
                 .collect();
             let max_khz = cpus.first().and_then(|c| files::text(format!("{c}/cpufreq/cpuinfo_max_freq"))?.parse().ok());
-            Topology { cores: cores.len(), cpus, max_khz }
+            let power_limit = files::text(RAPL_LIMIT).and_then(|t| t.parse::<f64>().ok()).map(|uw| uw / 1e6);
+            Topology { cores: cores.len(), cpus, max_khz, power_limit }
         })
     }
 
@@ -108,13 +142,29 @@ impl Processor {
         (count > 0).then(|| sum / count as f64 / 1000.0)
     }
 
+    fn throttled(&mut self) -> bool {
+        let Some(topology) = self.topology.as_ref() else { return false };
+        let mut count = 0;
+        for (i, cpu) in topology.cpus.iter().enumerate() {
+            count += files::value::<u64>(format!("{cpu}/thermal_throttle/core_throttle_count"), &mut self.buf).unwrap_or(0);
+            if i == 0 {
+                count +=
+                    files::value::<u64>(format!("{cpu}/thermal_throttle/package_throttle_count"), &mut self.buf).unwrap_or(0);
+            }
+        }
+        self.throttles.replace(count).is_some_and(|before| count > before)
+    }
+
     pub fn detail(&mut self, usage: Option<f64>, json: &mut Json) {
-        let (threads, cores, max) = {
+        let (threads, cores, max, power_limit) = {
             let t = self.topology();
-            (t.cpus.len(), t.cores, t.max_khz.map(|k| k / 1000.0))
+            (t.cpus.len(), t.cores, t.max_khz.map(|k| k / 1000.0), t.power_limit)
         };
         let frequency = self.frequency();
-        json.field("usage", usage, 1)
+        let throttled = self.throttled();
+        json.key("limit").string(limit(throttled, usage, frequency, max).name());
+        json.field("powerLimit", power_limit, 0)
+            .field("usage", usage, 1)
             .field("frequency", frequency, 0)
             .field("frequencyMax", max, 0)
             .field("cores", Some(cores as f64), 0)
@@ -138,6 +188,14 @@ mod tests {
         let after = Times { busy: 260, total: 1400 };
         assert_eq!(after.usage_since(&before), Some(25.0));
         assert_eq!(after.usage_since(&after), None);
+    }
+
+    #[test]
+    fn names_temperature_first_then_power_when_busy_threads_run_held_back() {
+        assert_eq!(limit(true, Some(10.0), Some(4400.0), Some(4400.0)), Limit::Temperature);
+        assert_eq!(limit(false, Some(100.0), Some(3100.0), Some(4400.0)), Limit::Power);
+        assert_eq!(limit(false, Some(100.0), Some(4200.0), Some(4400.0)), Limit::None);
+        assert_eq!(limit(false, Some(40.0), Some(1200.0), Some(4400.0)), Limit::None);
     }
 
     #[test]

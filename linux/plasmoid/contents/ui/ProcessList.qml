@@ -105,6 +105,7 @@ ColumnLayout {
 
                     ProcessRow {
                         implicitHeight: list.rowHeight
+                        stripe: entry.index % 2 === 0
                         name: entry.group.name
                         value: list.format(entry.group)
                         expandable: entry.group.count > 1
@@ -145,6 +146,7 @@ ColumnLayout {
 
                             ProcessRow {
                                 implicitHeight: list.rowHeight
+                                stripe: entry.index % 2 === 0
                                 nested: true
                                 name: member.process.name
                                 value: list.format(member.process)

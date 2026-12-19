@@ -25,6 +25,7 @@ ColumnLayout {
     }
 
     DetailRow {
+        stripe: true
         name: "Codificador · Decodificador"
         value: Format.pair(Format.percent(pane.d.encoder), Format.percent(pane.d.decoder))
     }
@@ -35,6 +36,7 @@ ColumnLayout {
     }
 
     DetailRow {
+        stripe: true
         name: "Frecuencia actual · máxima"
         value: Format.pair(Format.gigahertz(pane.d.clock), Format.gigahertz(pane.d.clockMax, true))
     }
@@ -45,6 +47,7 @@ ColumnLayout {
     }
 
     DetailRow {
+        stripe: true
         name: "Memoria en uso · total"
         value: Format.pair(Format.bytes(pane.d.vram), Format.bytes(pane.d.vramTotal))
     }
@@ -55,6 +58,7 @@ ColumnLayout {
     }
 
     DetailRow {
+        stripe: true
         name: "Núcleos"
         value: Format.number(pane.d.cores)
     }

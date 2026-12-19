@@ -21,7 +21,7 @@ Item {
     ]
     readonly property real fixedWidth: Kirigami.Units.gridUnit * 20
     readonly property real fixedHeight: Math.min(
-        Kirigami.Units.gridUnit * 28 + (monitor.tall ? Math.round(monitor.rowHeight * 5.5) : 0),
+        Kirigami.Units.gridUnit * 35 + (monitor.tall ? Math.round(monitor.rowHeight * 5.5) : 0),
         Screen.desktopAvailableHeight - Kirigami.Units.gridUnit * 4)
 
     Layout.minimumWidth: fixedWidth
@@ -86,6 +86,8 @@ Item {
                         onClicked: {
                             Plasmoid.configuration.barInterval = 3;
                             Plasmoid.configuration.detailInterval = 3;
+                            Plasmoid.configuration.fanNames = "{}";
+                            Plasmoid.configuration.fansSeen = [];
                         }
                     }
                 }

@@ -30,6 +30,7 @@ ColumnLayout {
     }
 
     DetailRow {
+        stripe: true
         swatch: pane.colors.ram
         name: "Apps"
         value: Format.bytes(pane.d.apps)
@@ -42,6 +43,7 @@ ColumnLayout {
     }
 
     DetailRow {
+        stripe: true
         swatch: pane.colors.compressed
         name: "Comprimida"
         value: Format.bytes(pane.d.compressed)
@@ -54,6 +56,7 @@ ColumnLayout {
     }
 
     DetailRow {
+        stripe: true
         swatch: pane.colors.free
         name: "Libre"
         value: Format.bytes(pane.d.free)
@@ -66,12 +69,29 @@ ColumnLayout {
     }
 
     DetailRow {
+        stripe: true
         name: "Presión"
         value: Format.known(pane.d.pressure)
             ? Format.pair(pane.pressure >= 60 ? "Crítica" : pane.pressure >= 10 ? "Advertencia" : "Normal", Format.listPercent(pane.pressure))
             : "—"
         valueColor: pane.pressure >= 60 ? Kirigami.Theme.negativeTextColor
             : pane.pressure >= 10 ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.positiveTextColor
+    }
+
+    DetailRow {
+        visible: pane.d.modules > 0
+        name: "Módulos"
+        value: Format.pair(pane.d.memoryType || "—", Format.known(pane.d.moduleSize)
+            ? pane.d.modules + " × " + Format.bytes(pane.d.moduleSize)
+            : pane.d.modules + " módulos")
+    }
+
+    DetailRow {
+        stripe: true
+        visible: pane.d.modules > 0
+        name: "Velocidad actual · nominal"
+        value: Format.pair(Format.number(pane.d.speed), Format.number(pane.d.ratedSpeed, "MT/s"))
+        valueColor: pane.d.speed < pane.d.ratedSpeed ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.textColor
     }
 
     ProcessList {
